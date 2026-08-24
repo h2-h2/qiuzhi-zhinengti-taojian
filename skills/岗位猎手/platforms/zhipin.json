@@ -1,0 +1,40 @@
+{
+  "platform": "zhipin",
+  "display_name": "Boss直聘",
+  "domain": "zhipin.com",
+  "url": "https://www.zhipin.com/web/geek/job",
+  "login_trigger": "登录",
+  "requires_login": true,
+  "search_url_template": "https://www.zhipin.com/web/geek/job?query={keyword}&city={city}",
+  "logged_in_probe": "(function(){var t=document.body?document.body.innerText:'';if(!t)return 0;var loggedOut=t.indexOf('登录')!==-1&&t.indexOf('退出')===-1&&t.indexOf('我的')===-1;if(loggedOut)return 0;return (t.indexOf('退出')!==-1||t.indexOf('我的')!==-1||t.indexOf('消息')!==-1)?1:0;})()",
+  "nickname_probe": "(function(){var el=document.querySelector('[class*=avatar],[class*=nickname],[class*=name]');return el?el.innerText.trim().slice(0,32):'';})()",
+  "steps": [
+    "在本地用 Chrome 以远程调试方式启动：chrome.exe --remote-debugging-port=9222（并已手动登录Boss直聘）",
+    "确认浏览器窗口已处于Boss直聘登录态（可见「消息 / 我的 / 退出」）",
+    "在工具侧执行 attach 检测 CDP 连接，若显示已连且探测到登录态即可继续",
+    "注意：Boss直聘为「已开调试 + 已登录窗口」式 HITL，工具不代填密码、不扫码"
+  ],
+  "selectors": {
+    "note": "实测推导（site_maps/zhipin_full.html）：卡片 li.job-card-box；标题 a.job-name；薪资 span.job-salary；公司 .boss-name；地点 .company-location；URL a.job-name href。",
+    "item": "li.job-card-box",
+    "title": "a.job-name",
+    "company": ".boss-name",
+    "salary": ".job-salary",
+    "experience": ".tag-list li:first-child",
+    "education": ".tag-list li:nth-child(2)",
+    "location": ".company-location",
+    "url": "a.job-name",
+    "pagination": ""
+  },
+  "detail_selectors": {
+    "note": "实测:详情页提取用 cdp_client.extract_detail()(JS_EXTRACT_DETAIL)。标题 .info-primary .name h1;薪资 .info-primary .salary(iconfont 需 clean_salary);经验/学历 .info-primary .tag-list span;JD .job-sec-text;公司 .sider-company .company-info a(兜底从 title 正则);规模/行业 .sider-company .res-industry-item;HR 人名 .job-boss-info .name;HR 职位 .boss-info-attr「公司·职位」拆分;活跃 .boss-active-time。",
+    "jd": ".job-sec-text",
+    "hr_name": ".job-boss-info .name",
+    "hr_title": ".boss-info-attr"
+  },
+  "field_hints": {
+    "chat_url": "https://www.zhipin.com/web/geek/chat",
+    "note": "登录形态=attach-only。聊天能力由「聊天小能手」消费 chat_url。"
+  },
+  "manual_open_url": "https://www.zhipin.com/"
+}

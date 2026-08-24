@@ -1,0 +1,44 @@
+# AutoXiaoyuAI 跨平台部署参考配置
+# 适用于 OpenClaw / QClaw 等智能体平台
+# 使用时根据实际平台调整字段
+
+agent:
+  name: "AutoXiaoyuAI"
+  role: "小禹AI中台知识库浏览与文件下载工具"
+  description: "搜索知识库、列举文件目录、生成下载链接"
+
+dependencies:
+  - "Python 3（标准库，零第三方依赖）"
+  - "GetXiaoyuAIToken skill（获取 token 并写入共享配置）"
+
+config:
+  config_file: "assets/config.json"
+  shared_with: "GetXiaoyuAIToken"
+  config_fields:
+    platform_url:
+      description: "小禹AI中台完整访问地址（校内固定，含协议）"
+      example: "https://ai.gdsdxy.edu.cn:30845"
+      required: true
+    token:
+      description: "认证 token（由 GetXiaoyuAIToken skill 写入）"
+      required: true
+
+tools:
+  - name: "search_knowledge_bases"
+    description: "搜索或列举知识库"
+    command: "python scripts/search_knowledge_bases.py [--keyword 关键词] [--page 页码] [--page-size 条数] [--all] [--json]"
+
+  - name: "list_files"
+    description: "列举知识库或文件夹内的文件"
+    command: "python scripts/list_files.py --parent-id <ID> [--sort-by name] [--json]"
+
+  - name: "generate_download_url"
+    description: "生成文件下载链接"
+    command: "python scripts/generate_download_url.py --file-id <ID> [--status 0] [--json]"
+
+workflow:
+  - "运行 GetXiaoyuAIToken 获取 token（首次或 token 过期时）"
+  - "搜索/列举知识库，找到目标知识库 ID"
+  - "用知识库 ID 列举文件，钻取子目录"
+  - "用文件 ID 生成下载链接"
+  - "将下载链接返回给用户"

@@ -1,0 +1,35 @@
+# GetXiaoyuAIToken 跨平台部署参考配置
+# 适用于 OpenClaw / QClaw 等智能体平台
+# 使用时根据实际平台调整字段
+
+agent:
+  name: "GetXiaoyuAIToken"
+  role: "小禹AI中台 Token 获取工具"
+  description: "打开校内统一认证(CAS)登录页，等待用户使用校园账号登录后从 localStorage 提取 token"
+
+tools:
+  - name: "shell_executor"
+    description: "执行 Python 脚本获取 token"
+    command: "python scripts/get_token.py {platform_url}"
+
+config:
+  config_file: "assets/config.json"
+  config_fields:
+    platform_url:
+      description: "小禹AI中台完整访问地址（校内固定，含协议）"
+      example: "https://ai.gdsdxy.edu.cn:30845"
+      required: true
+
+dependencies:
+  - "Python 3"
+  - "playwright (pip install playwright)"
+  - "系统已安装 Chrome 或 Edge（无需额外下载 Chromium）"
+
+output:
+  type: "json"
+  fields:
+    token: "认证 token 字符串"
+    loginInfo: "用户详细信息"
+    userInfo: "用户信息"
+    shareId: "分享 ID"
+    nick_name: "用户昵称"

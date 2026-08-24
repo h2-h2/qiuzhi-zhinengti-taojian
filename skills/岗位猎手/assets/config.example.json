@@ -1,0 +1,33 @@
+{
+  "profile": {
+    "resume_path": "assets/resume.live.md",
+    "deal_breakers": [],
+    "target_cities": [],
+    "note": "resume_path 指向共享简历（由「简历写手」--output-md 落盘到 assets/resume.live.md），评分用真实简历；每次写简历后自动刷新。target_cities 填你自己的意向城市。"
+  },
+  "search": {
+    "keywords": [],
+    "cities": [],
+    "max_pages": 3,
+    "min_jobs": 20,
+    "note": "min_jobs=20：单平台采集软目标；--min-jobs 可覆盖。薪资不参与预筛/评分（仅展示）。"
+  },
+  "scoring": {
+    "threshold": 71,
+    "max_candidates": 20
+  },
+  "ai": {
+    "assistant_id": "YOUR_ASSISTANT_ID",
+    "scoring_timeout_seconds": 180,
+    "note": "assistant_id = 你的「AI写作」通用智能体ID；token 由 GetXiaoyuAIToken 提供，勿提交 config.json（已在 .gitignore 忽略）。"
+  },
+  "browser": {
+    "remote_debug_port": 9222,
+    "channel_order": [
+      "msedge",
+      "chrome",
+      "chromium"
+    ]
+  },
+  "_note": "复制本文件为 config.json，填好你的智能体ID与意向城市/关键词后再运行；本文件模板不提交。"
+}

@@ -1,0 +1,22 @@
+{
+  "platform": "ncss24365",
+  "display_name": "国家24365（教育部大学生就业服务平台）",
+  "domain": "ncss.cn",
+  "url": "https://account.chsi.com.cn/passport/login?service=https://job.ncss.cn/student/connect/chsi&entrytype=stu",
+  "login_url": "https://account.chsi.com.cn/passport/login?service=https://job.ncss.cn/student/connect/chsi&entrytype=stu",
+  "login_trigger": "求职者登录",
+  "requires_login": true,
+  "manual_open_url": "https://job.ncss.cn/",
+  "search_url_template": "https://www.ncss.cn/search?keyword={keyword}",
+  "logged_in_probe": "(function(){var t=document.body?document.body.innerText:'';if(!t)return 0;var loggedOut=(t.indexOf('登录')!==-1||t.indexOf('注册')!==-1)&&t.indexOf('退出登录')===-1;if(loggedOut)return 0;return (t.indexOf('退出登录')!==-1||t.indexOf('我的简历')!==-1)?1:0;})()",
+  "nickname_probe": "(function(){var el=document.querySelector('[class*=user],[class*=nickname],[class*=name]');return el?el.innerText.trim().slice(0,32):'';})()",
+  "steps": [
+    "在打开的学信网登录页，用「学信网」账号（扫码或账号密码）完成实名登录",
+    "选择「学信网」账号登录（扫码或账号密码，需实名学信网账号）",
+    "登录成功后页面应显示「退出登录 / 我的简历」",
+    "告诉我「登录好了」即可继续"
+  ],
+  "field_hints": {
+    "note": "登录形态=学信网扫码/账号 HITL。采集卡片选择器由岗位猎手负责探测，此处不配置。"
+  }
+}

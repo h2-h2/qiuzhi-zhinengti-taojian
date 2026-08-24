@@ -1,0 +1,46 @@
+{
+  "platform": "ncss24365",
+  "display_name": "国家24365（教育部大学生就业服务平台）",
+  "domain": "ncss.cn",
+  "url": "https://account.chsi.com.cn/passport/login?service=https://job.ncss.cn/student/connect/chsi&entrytype=stu",
+  "login_url": "https://account.chsi.com.cn/passport/login?service=https://job.ncss.cn/student/connect/chsi&entrytype=stu",
+  "login_trigger": "求职者登录",
+  "requires_login": true,
+  "search_url_template": "https://job.ncss.cn/student/shixi.html",
+  "logged_in_probe": "(function(){var t=document.body?document.body.innerText:'';if(!t)return 0;if(t.indexOf('退出')!==-1)return 1;var loggedOut=(t.indexOf('登录')!==-1||t.indexOf('注册')!==-1);if(loggedOut)return 0;return (t.indexOf('我的简历')!==-1)?1:0;})()",
+  "nickname_probe": "(function(){var el=document.querySelector('[class*=user],[class*=nickname],[class*=name]');return el?el.innerText.trim().slice(0,32):'';})()",
+  "steps": [
+    "在打开的学信网登录页，用「学信网」账号（扫码或账号密码）完成实名登录",
+    "选择「学信网」账号登录（扫码或账号密码，需实名学信网账号）",
+    "登录成功后页面应显示「退出登录 / 我的简历」",
+    "告诉我「登录好了」即可继续"
+  ],
+  "selectors": {
+    "note": "实测：登录后实习岗位页 /student/shixi.html 可采。卡片 ul#job-listnew li；标题 .job-name；薪资 .job-salary；公司 .company-name；地点 .job-address；学历 .xlyq。",
+    "item": "#job-listnew li",
+    "title": ".job-name",
+    "company": ".company-name",
+    "salary": ".job-salary",
+    "experience": "",
+    "education": ".xlyq",
+    "location": ".job-address",
+    "url": ".job-name",
+    "pagination": ""
+  },
+  "detail_selectors": {
+    "jd": ".jobdetail-box",
+    "hr_name": "",
+    "note": "实测：详情页 /student/jobs/<id>/detail.html 职位描述容器 .jobdetail-box（含完整 JD：职责+任职要求）。采集循环已内置 enrich_detail 自动补 JD（url 非空时）。"
+  },
+  "field_hints": {
+    "note": "学信网登录后采集（HITL）。实习岗位页 /student/shixi.html 已验证；职位信息页 /student/jobs/index.html 结构类似。搜索关键词经 URL 传参暂未验证（页面主要按行业/学历筛选）。"
+  },
+  "manual_open_url": "https://job.ncss.cn/",
+  "attach_resume": {
+    "url": "https://job.ncss.cn/student/resume/index.html",
+    "click_to_open_selector": "div[data-moudle='fjjl']",
+    "file_input_selector": "input[type='file']",
+    "submit_selector": "",
+    "note": "添加模块区点击 div[data-moudle=fjjl] 展开附件简历模块，input.file / input[type=file] 上传"
+  }
+}

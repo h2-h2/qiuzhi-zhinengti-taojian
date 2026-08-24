@@ -1,0 +1,45 @@
+{
+  "platform": "yuejiuye",
+  "display_name": "粤就业（广东公共求职招聘）",
+  "domain": "ggfw.hrss.gd.gov.cn",
+  "url": "https://ggfw.hrss.gd.gov.cn/isso/login.html?service=https%3A%2F%2Fggfw.hrss.gd.gov.cn%2Frecruitment%2Finternet%2Fmain%2F%23%2Fhome",
+  "login_url": "https://ggfw.hrss.gd.gov.cn/isso/login.html?service=https%3A%2F%2Fggfw.hrss.gd.gov.cn%2Frecruitment%2Finternet%2Fmain%2F%23%2Fhome",
+  "login_trigger": "登录",
+  "requires_login": true,
+  "search_url_template": "https://ggfw.hrss.gd.gov.cn/recruitment/internet/main/#/home",
+  "logged_in_probe": "(function(){var t=document.body?document.body.innerText:'';if(!t)return 0;var loggedOut=t.indexOf('登录')!==-1&&t.indexOf('退出')===-1&&t.indexOf('个人中心')===-1;if(loggedOut)return 0;return (t.indexOf('退出')!==-1||t.indexOf('个人中心')!==-1||t.indexOf('我的')!==-1)?1:0;})()",
+  "nickname_probe": "(function(){var el=document.querySelector('[class*=user],[class*=nickname],[class*=name]');return el?el.innerText.trim().slice(0,32):'';})()",
+  "steps": [
+    "页面已停在「广东省人社厅网上服务平台」统一认证页（个人求职请选「个人登录」）",
+    "选一种方式完成实名：① 电子社保卡扫码；②「其他登录方式 → 省统一身份认证」走粤省事；③ 账户密码（已注册省统一身份认证账号）",
+    "授权成功后页面自动回跳「粤就业」首页，等待显示「退出 / 个人中心」",
+    "告诉我「登录好了」即可继续"
+  ],
+  "selectors": {
+    "note": "实测：登录后首页「职位推荐」区可采（.recommend-job-list-wrapper .item-wrapper），标题 .item-title(title 属性)，薪资 .item-salary，地点/经验/学历在 .item-tag(title 属性)。搜索页 #/search?type=1&keyword= 需页面交互触发，URL 带参暂未出数据（Vue hash 路由）。",
+    "item": ".recommend-job-list-wrapper .item-wrapper",
+    "title": ".item-title",
+    "company": "",
+    "salary": ".item-salary",
+    "experience": ".item-tag:nth-of-type(2)",
+    "education": ".item-tag:nth-of-type(3)",
+    "location": ".item-tag:first-child",
+    "url": "a[href]",
+    "pagination": ""
+  },
+  "detail_selectors": {
+    "jd": "",
+    "hr_name": ""
+  },
+  "field_hints": {
+    "note": "标题/薪资/标签用 title 属性优先（innerText 可能截断）。采集卡片选择器已按首页推荐区实测填写。登录形态=扫码/账号 HITL。"
+  },
+  "manual_open_url": "https://ggfw.hrss.gd.gov.cn/recruitment/internet/main/#/home",
+  "attach_resume": {
+    "url": "https://ggfw.hrss.gd.gov.cn/recruitment/internet/main/#/person/resume",
+    "click_to_open_selector": ".ant-tabs-tab:nth-of-type(2)",
+    "file_input_selector": "input[type='file']",
+    "submit_selector": "",
+    "note": "先点'附件简历'tab（ant-tabs-tab 第2个），页面有'新增'按钮→file input 上传；提交按钮按页面变化，暂由用户手动点"
+  }
+}

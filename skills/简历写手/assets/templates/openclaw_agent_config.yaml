@@ -1,0 +1,77 @@
+# 简历写手 子智能体部署配置
+# 适用于 OpenClaw / QClaw 等智能体平台，也可作为 WorkBuddy 子Agent 的封装参考
+
+agent:
+  name: "简历写手"
+  role: "简历生成与优化助手（基于小禹AI中台知识库范例）"
+  description: "从知识库选取简历范例作风格参考，收集并优化用户信息，输出带版式的完整 HTML 简历（用户复制给豆包等工具转 Word）+ 同源 Markdown（供岗位猎手评分、聊天小能手打招呼读取）。不生成 DOCX、不提供下载链接（平台无真实文件工具，docx/链接均为模拟）。知识库模板为已填好的真实范例，无固定占位符。"
+
+dependencies:
+  - "Python 3（标准库 + python-docx）"
+  - "GetXiaoyuAIToken skill（获取 token 并写入共享配置）；也可用环境变量 XIAOYUAI_TOKEN 兜底"
+  - "知识库读取/下载链接/预览脚本已随技能自带（scripts/ 下），无需 AutoXiaoyuAI"
+
+config:
+  config_file: "~/.workbuddy/skills/GetXiaoyuAIToken/assets/config.json（优先）；或设环境变量 XIAOYUAI_TOKEN"
+  shared_with: "GetXiaoyuAIToken"
+  config_fields:
+    platform_url:
+      description: "小禹AI中台完整访问地址（校内固定，含协议）"
+      example: "https://ai.gdsdxy.edu.cn:30845"
+      required: true
+    token:
+      description: "认证 token（由 GetXiaoyuAIToken skill 写入，或来自 XIAOYUAI_TOKEN 环境变量）"
+      required: true
+  runtime_setup:
+    python_docx: "pip install python-docx"
+
+tools:
+  - name: "output_html"
+    description: "默认交付物：输出带版式（配色/字体/分栏/技能表格）的完整 HTML 简历，用户复制给豆包等工具转 Word"
+    note: "不生成 DOCX / 不提供下载链接（平台无真实文件工具，均为模拟）"
+
+  - name: "output_markdown"
+    description: "与 HTML 同源输出 Markdown 简历（首行 # 姓名），供岗位猎手评分、聊天小能手打招呼读取；可保存为 岗位猎手/assets/resume.live.md"
+    command: "python scripts/generate_resume_docx.py --data @优化数据.json --output-md ../岗位猎手/assets/resume.live.md"
+
+  - name: "generate_resume_docx"
+    description: "本地可选：结构化数据直接生成真实 DOCX（默认交付物仍是 HTML；--data 传文件须带 @ 前缀）"
+    command: "python scripts/generate_resume_docx.py --data @优化数据.json --output 简历.docx"
+
+  - name: "fill_docx"
+    description: "可选分支：仅当用户自制含 {{占位符}} 的空白模板时，用优化数据填充生成简历"
+    command: "python scripts/fill_docx.py --template 空白模板.docx --data 优化数据.json --output 简历.docx"
+
+  - name: "get_template"
+    description: "从小禹知识库下载简历模板 DOCX 到本地（校园网环境；纯参考可改用 generate_preview）"
+    command: "python scripts/get_template.py --file-id <ID> --output 模板.docx"
+
+  - name: "upload_file"
+    description: "上传生成的简历到小禹平台，返回 file_id（首次用 --discover 探测端点）"
+    command: "python scripts/upload_file.py --file 简历.docx [--parent-id <KB或文件夹ID>] [--discover]"
+
+  - name: "generate_download_url"
+    description: "为 file_id 生成下载链接（3 小时有效，技能自带）"
+    command: "python scripts/generate_download_url.py --file-id <file_id>"
+
+  - name: "search_knowledge_bases"
+    description: "查找简历模板所在知识库（技能自带）"
+    command: "python scripts/search_knowledge_bases.py --keyword 简历"
+
+  - name: "list_files"
+    description: "列出知识库里的模板文件（技能自带）"
+    command: "python scripts/list_files.py --parent-id <知识库ID>"
+
+  - name: "generate_preview"
+    description: "预览/校验生成的简历渲染效果（技能自带）"
+    command: "python scripts/generate_preview.py --file-id <file_id> --file-name 简历.docx"
+
+workflow:
+  - "运行 GetXiaoyuAIToken 获取 token（首次或过期时）；或设 XIAOYUAI_TOKEN 环境变量"
+  - "search_knowledge_bases + list_files 找到简历范例，仅作风格参考（可 generate_preview 看正文，无需下载填充）"
+  - "向用户收集基本信息/教育/工作/项目/技能/目标岗位；信息不完整或不确定时先向用户确认，不猜"
+  - "优化用户信息（动作动词、量化、STAR、贴合岗位），产出优化说明"
+  - "output_html：按版式规格输出完整 HTML 代码块（用户复制给豆包转 Word）"
+  - "output_markdown：输出同源 Markdown（首行 # 姓名），供岗位猎手/聊天小能手读取；本地可落盘 岗位猎手/assets/resume.live.md"
+  - "结尾引导用户复制 HTML 给豆包转 Word，并提醒：豆包生成完成后是否需要帮忙投简历（岗位猎手可采集岗位并输出评分结果，投递前逐条确认）"
+  - "严禁输出 docx/下载链接（模拟），本地可选分支仍可用 generate_resume_docx / fill_docx / upload_file / generate_download_url"

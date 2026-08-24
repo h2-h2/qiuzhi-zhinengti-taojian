@@ -1,0 +1,5 @@
+{
+  "_comment": "AutoXiaoyuAI 不单独维护配置，直接读取 GetXiaoyuAIToken/assets/config.json 中的 platform_url 和 token",
+  "platform_url": "由 GetXiaoyuAIToken skill 写入",
+  "token": "由 GetXiaoyuAIToken skill 写入"
+}

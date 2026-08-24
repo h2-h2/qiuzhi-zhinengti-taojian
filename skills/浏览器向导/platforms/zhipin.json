@@ -1,0 +1,22 @@
+{
+  "platform": "zhipin",
+  "display_name": "Boss直聘",
+  "domain": "zhipin.com",
+  "url": "https://www.zhipin.com/web/geek/job",
+  "login_trigger": "登录",
+  "requires_login": true,
+  "manual_open_url": "https://www.zhipin.com/",
+  "search_url_template": "https://www.zhipin.com/web/geek/job?query={keyword}&city={city}",
+  "logged_in_probe": "(function(){var t=document.body?document.body.innerText:'';if(!t)return 0;var loggedOut=t.indexOf('登录')!==-1&&t.indexOf('退出')===-1&&t.indexOf('我的')===-1;if(loggedOut)return 0;return (t.indexOf('退出')!==-1||t.indexOf('我的')!==-1||t.indexOf('消息')!==-1)?1:0;})()",
+  "nickname_probe": "(function(){var el=document.querySelector('[class*=avatar],[class*=nickname],[class*=name]');return el?el.innerText.trim().slice(0,32):'';})()",
+  "steps": [
+    "在本地用 Chrome 以远程调试方式启动：chrome.exe --remote-debugging-port=9222（并已手动登录Boss直聘）",
+    "确认浏览器窗口已处于Boss直聘登录态（可见「消息 / 我的 / 退出」）",
+    "在工具侧执行 attach 检测 CDP 连接，若显示已连且探测到登录态即可继续",
+    "注意：Boss直聘为「已开调试 + 已登录窗口」式 HITL，工具不代填密码、不扫码"
+  ],
+  "field_hints": {
+    "note": "登录形态=attach-only（已调试端口 + 已登录窗口）。聊天选择器见 聊天小能手 的 assets/config.json。",
+    "chat_url": "https://www.zhipin.com/web/geek/chat"
+  }
+}
