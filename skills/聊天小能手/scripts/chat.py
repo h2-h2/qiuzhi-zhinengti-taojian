@@ -372,9 +372,200 @@ def cmd_send_resume(args):
         "generator_result": gen_result,
         "design": "不点同意按钮（避免覆盖账号附件简历的定制优化）",
         "hint": "请把上述 docx 手动发送给 HR；也可在 Boss直聘 聊天窗口直接点【同意】按钮用平台附件简历",
-        "for_tailored": "本命令为快速版本（用基础简历）。如需针对本岗位深度定制（突出 JD 关键词/补缺漏），请运行简历写手 SKILL ⑧ 工作流（按招聘条件定制多岗位简历）",
+        "for_tailored": "本命令为快速版本（用基础简历）。如需针对本岗位深度定制（突出 JD 关键词/补缺漏），请`chat.py tailor_resume --job-id X`（按 JD 定制，含诊断报告）",
     }
     print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+# ---------------------------------------------------------------------------
+# tailor_resume：按 JD 定制简历（项目经历修改专家方法论）—— send_resume 的升级版
+# 触发：HR 要简历（聊天小能手 monitor 识别「附件简历请求」卡片）后调用。
+# 流程（纯本地，不点同意，不调 CDP，不上传附件）：
+#   1) 从 jobs.db 读岗位 JD（scrape --enrich-detail 已写入；缺则回退基础）
+#   2) 读基础简历 resume.live.md → 解析为 data
+#   3) 调「简历写手/scripts/tailor_resume.py」做 JD×经历诊断 + 重组
+#   4) 生成「按岗位定制 docx」+「JD 诊断报告 md」输出
+#   5) 提示用户手动上传 docx 到 Boss直聘「附件简历」槽位 / 或点同意
+# 安全：绝不自动点同意、绝不自动上传、绝不虚构（硬校验）。
+# ---------------------------------------------------------------------------
+
+
+def _find_tailor_script():
+    """定位「简历写手/scripts/tailor_resume.py」。"""
+    skills_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    for c in [
+        os.environ.get("RESUME_WRITER_SCRIPTS", ""),
+        os.path.join(skills_root, "简历写手", "scripts", "tailor_resume.py"),
+        os.path.join(os.path.expanduser("~"), ".workbuddy", "skills", "简历写手", "scripts", "tailor_resume.py"),
+    ]:
+        if c and os.path.exists(c):
+            return c
+    return None
+
+
+def cmd_tailor_resume(args):
+    """按 JD 定制简历 docx + 诊断报告（纯本地）。"""
+    config = load_config()
+    profile = config.get("profile", {}) or {}
+    resume_path = profile.get("resume_path", "") or ""
+    if not resume_path:
+        print(json.dumps({"error": "未配置 profile.resume_path（请先在「简历写手」生成简历并落盘到 岗位猎手/assets/resume.live.md）"}, ensure_ascii=False))
+        sys.exit(1)
+    if not os.path.isabs(resume_path):
+        resume_path = os.path.join(SKILL_ROOT, resume_path)
+    if not os.path.exists(resume_path):
+        print(json.dumps({"error": f"简历文件不存在: {resume_path}"}, ensure_ascii=False))
+        sys.exit(1)
+
+    # 1) 读岗位 + JD（来自 jobs.db）
+    job = None
+    jd_text = ""
+    db_path = find_jobs_db()
+    if db_path and args.job_id:
+        try:
+            conn = sqlite3.connect(db_path)
+            conn.row_factory = sqlite3.Row
+            row = conn.execute("SELECT * FROM jobs WHERE id=? LIMIT 1", (args.job_id,)).fetchone()
+            conn.close()
+            if row:
+                job = dict(row)
+                jd_text = (job.get("jd") or "").strip()
+        except Exception as e:
+            print(json.dumps({"warning": f"读 jobs.db 失败: {e}"}, ensure_ascii=False))
+    # 覆盖 JD（用户显式提供）
+    if args.jd_file and os.path.exists(args.jd_file):
+        jd_text = open(args.jd_file, encoding="utf-8").read()
+    elif args.jd_text:
+        jd_text = args.jd_text
+
+    # 缺 JD 时诚实降级
+    if not jd_text and not args.no_tailor:
+        print(json.dumps({
+            "warning": "未找到 JD（job-id 无效 / 未 enrich / 未提供 --jd-file/--jd-text）",
+            "hint": "scrape 时加 --enrich-detail 补 JD；或 `chat.py tailor_resume --job-id X --jd-text \"...\"` 手传；或用 `chat.py send_resume --job-id X` 走基础版",
+            "fallback": "将走基础版（不调用 JD 定制）",
+        }, ensure_ascii=False))
+        args.no_tailor = True
+
+    # 2) 输出路径
+    if args.out_docx:
+        out_docx = args.out_docx
+        if not os.path.isabs(out_docx):
+            out_docx = os.path.join(SKILL_ROOT, out_docx)
+    else:
+        os.makedirs(os.path.join(SKILL_ROOT, "data"), exist_ok=True)
+        suffix = (args.job_id or "base").replace("/", "_").replace("\\", "_")[:50]
+        out_docx = os.path.join(SKILL_ROOT, "data", f"tailored_resume_{suffix}.docx")
+    if args.out_report:
+        out_report = args.out_report
+        if not os.path.isabs(out_report):
+            out_report = os.path.join(SKILL_ROOT, out_report)
+    else:
+        out_report = out_docx.replace(".docx", "_diagnosis.md")
+
+    # 降级走基础版（无 JD 或 --no-tailor）
+    if args.no_tailor:
+        gen_script = _find_gen_docx_script()
+        if not gen_script:
+            print(json.dumps({"error": "未找到 generate_resume_docx.py"}, ensure_ascii=False))
+            sys.exit(1)
+        with open(resume_path, encoding="utf-8") as f:
+            md_text = f.read()
+        base_data = _parse_md_resume_to_data(md_text)
+        import tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
+            json.dump(base_data, tf, ensure_ascii=False)
+            tmp_json = tf.name
+        try:
+            proc = _subprocess_send.run(
+                [sys.executable, gen_script, "--data", f"@{tmp_json}",
+                 "--output", out_docx, "--json"],
+                capture_output=True, text=True, timeout=60, encoding="utf-8",
+            )
+        finally:
+            try:
+                os.unlink(tmp_json)
+            except OSError:
+                pass
+        if proc.returncode != 0:
+            print(json.dumps({"error": f"基础版生成失败: {proc.stderr[-500:]}"}, ensure_ascii=False))
+            sys.exit(1)
+        print(json.dumps({
+            "ok": True, "intent": "tailor_resume", "mode": "no_tailor",
+            "output_docx": out_docx, "output_report": None,
+            "hint": "基础版生成完成（未走 JD 定制）",
+        }, ensure_ascii=False, indent=2))
+        return
+
+    tailor_script = _find_tailor_script()
+    if not tailor_script:
+        print(json.dumps({"error": "未找到「简历写手/scripts/tailor_resume.py」（请确认套件 7 目录平级部署）"}, ensure_ascii=False))
+        sys.exit(1)
+
+    cmd = [
+        sys.executable, tailor_script,
+        "--job-id", args.job_id or "",
+        "--resume-md", resume_path,
+        "--out-docx", out_docx,
+        "--out-report", out_report,
+        "--json",
+    ]
+    if args.no_llm:
+        cmd.append("--no-llm")
+    if getattr(args, "no_humanize", False):
+        cmd.append("--no-humanize")
+    if getattr(args, "add_confirmed", ""):
+        cmd.append("--add-confirmed")
+        cmd.append(args.add_confirmed)
+    rms = getattr(args, "rewrite_min_score", None)
+    if rms:
+        cmd.append("--rewrite-min-score")
+        cmd.append(str(rms))
+    proc = _subprocess_send.run(cmd, capture_output=True, text=True, timeout=180, encoding="utf-8")
+    if proc.returncode != 0:
+        print(json.dumps({
+            "error": f"tailor_resume.py 退出码 {proc.returncode}",
+            "stderr": proc.stderr[-500:],
+            "stdout_tail": proc.stdout[-500:],
+        }, ensure_ascii=False))
+        sys.exit(1)
+    try:
+        gen_result = json.loads(proc.stdout.strip())
+    except Exception:
+        gen_result = {}
+
+    result = {
+        "ok": True,
+        "intent": "tailor_resume",
+        "platform": args.platform,
+        "job": {
+            "id": args.job_id or None,
+            "title": (job or {}).get("title", "") if job else "",
+            "company": (job or {}).get("company", "") if job else "",
+            "city": (job or {}).get("city", "") if job else "",
+            "salary": (job or {}).get("salary", "") if job else "",
+        },
+        "jd_chars": len(jd_text),
+        "output_docx": out_docx,
+        "output_report": out_report if os.path.exists(out_report) else None,
+        "generator_result": gen_result,
+        "humanized_jd": gen_result.get("humanized_jd"),
+        "gap_suggestions": gen_result.get("gap_suggestions") or [],
+        "confirmed_additions": gen_result.get("confirmed_additions") or [],
+        "rewrite": gen_result.get("rewrite"),
+        "validation": gen_result.get("validation"),
+        "design": "不点同意按钮（避免覆盖账号附件简历的定制优化）；不自动上传（避免覆盖用户已上传的附件）",
+        "hint": "请把上述 docx 手动上传到 Boss直聘「附件简历」槽位（或在聊天窗口点【同意】使用平台附件）；上传前先读诊断报告确认无虚构嫌疑",
+        "next_steps": [
+            f"1. 读诊断报告 `{out_report}` 看 JD 人话版 + 匹配度 + 缺口建议（gap_suggestions）",
+            "2. 若采纳缺口建议：确认编号后重跑 `chat.py tailor_resume --job-id X --add-confirmed 1,2` 并入（HITL 两步确认）",
+            f"3. 打开定制 docx `{out_docx}` 检查内容（含已确认并入的新增项，把『待如实补充』占位换成真实内容）",
+            "4. 满意后：登录 Boss直聘 → 我的 → 附件简历 → 替换为新 docx",
+            "5. 回到聊天窗口点【同意】按钮（HR 已发起要简历）",
+        ],
+    }
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
 
 
 def _reminder(config, platform):
@@ -874,6 +1065,63 @@ def cmd_selftest(args):
     results.append(("type_delay_range", 25 <= min(typ.char_delay_ms("a") for _ in range(200)) <= 70))
     results.append(("punct_delay", min(typ.char_delay_ms("。") for _ in range(200)) >= 70))
 
+    # 5) 简历请求卡片识别 + tailor_resume 入口
+    results.append((
+        "card_intent",
+        monitor.classify_intent("我想要一份您的附件简历，您是否同意") == "resume_request_card",
+    ))
+    # 调 tailor_resume（无 JD 时应回退基础版，不崩）
+    try:
+        import io, argparse as _ap
+        ns = _ap.Namespace(
+            platform="zhipin", job_id="", jd_file="", jd_text="",
+            out_docx=os.path.join(SKILL_ROOT, "data", "selftest_tailored.docx"),
+            out_report=os.path.join(SKILL_ROOT, "data", "selftest_tailored_diag.md"),
+            no_llm=True, no_tailor=True,
+        )
+        old_stdout = sys.stdout
+        buf = io.StringIO()
+        sys.stdout = buf
+        try:
+            cmd_tailor_resume(ns)
+        except SystemExit:
+            pass
+        finally:
+            sys.stdout = old_stdout
+        out = buf.getvalue()
+        results.append(("tailor_no_jd_fallback", "ok" in out.lower() or "no_tailor" in out))
+    except Exception as e:
+        results.append(("tailor_no_jd_fallback", False))
+
+    # 6) tailor_resume 增强：JD 人话化(启发式降级) + 防虚构改写拦截（不依赖 token）
+    try:
+        tailor_dir = os.path.dirname(os.path.abspath(_find_tailor_script() or ""))
+        if tailor_dir and os.path.isdir(tailor_dir):
+            sys.path.insert(0, tailor_dir)
+            import tailor_resume as _tr  # 简历写手/scripts
+            hz = _tr.humanize_jd("岗位：AI后端实习生\n职责：负责推荐系统开发，用 python + pytorch 训练模型，docker 部署",
+                                 force_heuristic=True)
+            results.append(("tailor_humanize_fallback",
+                            bool(hz and hz.get("plain_summary") and "pytorch" in str(hz.get("plain_summary", "")))))
+            # 防虚构拦截：改写文本引入原简历没有的技术词 → 必须被 _looks_new_tech 检出
+            got = _tr._looks_new_tech("使用 docker 完成容器化部署，准确率提升 20%",
+                                      "python pytorch 模型训练 准确率提升 20%")
+            results.append(("tailor_rewrite_guard", any("docker" in str(x) for x in got)))
+            # 占位放行：人工确认并入的 bullet_template 里出现新词应能通过 confirmed 放行
+            base = {"姓名": "测试", "求职意向": "", "sections": [{"title": "项目经历", "lines": ["· python 项目"]}]}
+            new = {"姓名": "测试", "求职意向": "", "sections": [{"title": "项目经历", "lines": ["· python 项目", "· 使用 docker 完成小项目"]}]}
+            p1, _ = _tr.validate_no_fabrication(base, new)
+            p2, _ = _tr.validate_no_fabrication(base, new, confirmed_texts=["使用 docker 完成小项目"])
+            results.append(("tailor_confirmed_add_pass", (p1 is False) and p2 is True))
+        else:
+            results.append(("tailor_humanize_fallback", False))
+            results.append(("tailor_rewrite_guard", False))
+            results.append(("tailor_confirmed_add_pass", False))
+    except Exception as e:
+        results.append(("tailor_humanize_fallback", False))
+        results.append(("tailor_rewrite_guard", False))
+        results.append(("tailor_confirmed_add_pass", False))
+
     ok = all(flag for _, flag in results)
     for name, flag in results:
         print(f"  [{'PASS' if flag else 'FAIL'}] {name}")
@@ -913,6 +1161,22 @@ def main():
     sr.add_argument("--job-id", default="", help="jobs.db 中的岗位 id（强烈建议提供，用于在输出中标注岗位上下文）")
     sr.add_argument("--out", default="", help="输出 docx 路径（默认 data/tailored_resume_<job_id>.docx）")
     sr.set_defaults(func=cmd_send_resume)
+
+    tr = sub.add_parser("tailor_resume")
+    tr.add_argument("-p", "--platform", default="zhipin", help="目标平台（仅用作标记，不点同意不自动上传）")
+    tr.add_argument("--job-id", default="", help="jobs.db 中的岗位 id（强烈建议提供，自动从已 enrich 的 jd 字段读取）")
+    tr.add_argument("--jd-file", default="", help="JD 文本文件路径（覆盖 --job-id 抓的 JD）")
+    tr.add_argument("--jd-text", default="", help="JD 文本（直接给字符串）")
+    tr.add_argument("--out-docx", default="", help="输出定制 docx 路径（默认 data/tailored_resume_<job_id>.docx）")
+    tr.add_argument("--out-report", default="", help="输出诊断报告 md 路径（默认同目录 <out>_diagnosis.md）")
+    tr.add_argument("--no-llm", action="store_true", help="强制走启发式（不调中台）")
+    tr.add_argument("--no-humanize", action="store_true", help="跳过 JD 人话化解读")
+    tr.add_argument("--rewrite-min-score", type=float, default=None,
+                    help="贴合度≥该分数的 bullet 才改写落回（默认 0.30）")
+    tr.add_argument("--add-confirmed", default="",
+                    help="批量并入已确认的缺口建议 id（逗号分隔，对应第一轮输出的 gap_suggestions 编号；两轮 HITL 用）")
+    tr.add_argument("--no-tailor", action="store_true", help="跳过 JD 定制，走基础版（与 send_resume 等价）")
+    tr.set_defaults(func=cmd_tailor_resume)
 
     t = sub.add_parser("selftest")
     t.set_defaults(func=cmd_selftest)

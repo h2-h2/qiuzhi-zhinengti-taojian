@@ -63,7 +63,7 @@ description: 求职流程主控 Agent（type=4 编排）。负责询问用户想
 - 消息模板（一字不改）：**为了您的信息安全，请自行打开浏览器。附：{平台网址}**
 - 平台网址：
  - Boss直聘 → `https://www.zhipin.com/`
- - 粤就业 → `https://ggfw.hrss.gd.gov.cn/recruitment/internet/main/#/home`
+ - 粤就业 → `https://ggfw.hrss.gov.cn/recruitment/internet/main/#/home`
  - 国家24365 → `https://job.ncss.cn/`
 - 用户打开方式提示：以 `--remote-debugging-port=9222 --remote-allow-origins=*` 打开浏览器并登录（沿用本人账号，工具不代填密码）。
 - 示例：用户说"去Boss直聘给我找实习" → 求职管家询问关键词/城市/组别（有简历则直接取）→ 发送

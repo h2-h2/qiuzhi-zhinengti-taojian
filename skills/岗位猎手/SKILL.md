@@ -170,3 +170,5 @@ python scripts/collect.py gap -o data/resume_gap_report.md # 自定义报告路�
 > 协作：浏览器打开/登录态 → 读「浏览器向导」的 `browser_state.json`；打招呼/回复监测 → 委托「聊天小能手」。
 >
 > **简历联动**：AI 评分/投递附件简历用「简历写手」落盘的**共享真实简历** `assets/resume.live.md`（评分）与 `assets/resume.live.docx`（投递附件）；简历写手生成时加 `--output-md ../岗位猎手/assets/resume.live.md` 即自动刷新（详见简历写手 SKILL.md「简历联动」）。
+
+> **JD 联动（喂料给 tailor_resume）**：scrape 时加 `--enrich-detail`（zhipin 默认开）会把 JD 写入 jobs.db 的 `jd` 字段；当 Boss直聘 HR 在聊天窗口发起「附件简历请求」系统卡片时，「聊天小能手」会按 job_id 抓 `jd` → 走「简历写手/scripts/tailor_resume.py」做 JD×经历匹配诊断（项目经历修改专家方法论），生成定制 docx + 诊断 md。**没有 enrich 就没有的定制**——`scrape -p zhipin` 默认开 `--enrich-limit 10`，可按需调大。详见简历写手 SKILL.md ⑪。

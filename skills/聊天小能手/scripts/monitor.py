@@ -145,8 +145,10 @@ def generate_auto_reply(messages, job, config, resume_summary=""):
                 "intent": "resume_request_card",
                 "skip_auto_reply": True,
                 "hint": "Boss直聘 平台「附件简历请求」卡片已识别，**不点同意按钮**。",
-                "action": f"运行 `chat.py send_resume --job-id {job.get('id','')}` 按岗位生成定制简历 docx",
+                "action": f"运行 `chat.py tailor_resume --job-id {job.get('id','')}` 按本岗位 JD 定制简历 docx + 诊断报告",
                 "alternative": "也可在聊天窗口直接点【同意】按钮用平台附件简历（但会覆盖账号的定制简历）",
+                "tailor_command": f"chat.py tailor_resume --job-id {job.get('id','')}",
+                "fast_command": f"chat.py send_resume --job-id {job.get('id','')}（快速版，不读 JD）",
                 "platform": "zhipin",
             }
     try:

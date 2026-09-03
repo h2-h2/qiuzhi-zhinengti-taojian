@@ -41,7 +41,7 @@ python scripts/run_workflow.py --assistant-id <ID> --show-form
 ```bash
 # 用 --field key=value 多次传字段（推荐）
 python scripts/run_workflow.py \
-    --assistant-id <你的智能体ID> \
+    --assistant-id llmai_body_2044271197622104064 \
     --field file_name=测试教材 \
     --field "file_type=活页式/工作手册式教材（如项目化、任务驱动型）" \
     --field input_file=2026041611_baz9thomaiyyy_lv0.pdf
@@ -313,7 +313,7 @@ python run_workflow.py --assistant-id <ID> --field k=v ... --json --split-sectio
 
 ```bash
 python scripts/run_workflow.py \
-    --assistant-id <你的智能体ID> \
+    --assistant-id llmai_body_2044271197622104064 \
     --field file_name=测试教材 \
     --field "file_type=活页式/工作手册式教材（如项目化、任务驱动型）" \
     --field input_file=2026041611_baz9thomaiyyy_lv0.pdf

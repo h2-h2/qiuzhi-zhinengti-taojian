@@ -52,7 +52,7 @@ exit /b 1
 :ok
 echo [3/3] 调试端口已就绪！请在独立窗口中完成登录（只需登录一次，以后自动保持）：
 echo   - Boss直聘:   https://www.zhipin.com/
-echo   - 粤就业:     https://ggfw.hrss.gd.gov.cn/recruitment/internet/main/#/home
+echo   - 粤就业:     https://ggfw.hrss.gov.cn/recruitment/internet/main/#/home
 echo   - 国家24365:  https://job.ncss.cn/
 echo.
 echo 登录完成后，回到对话告诉助手即可自动继续，无需其它操作。

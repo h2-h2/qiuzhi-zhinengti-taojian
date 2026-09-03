@@ -1,13 +1,13 @@
 {
   "platform": "yuejiuye",
   "display_name": "粤就业（广东公共求职招聘）",
-  "domain": "ggfw.hrss.gd.gov.cn",
-  "url": "https://ggfw.hrss.gd.gov.cn/isso/login.html?service=https%3A%2F%2Fggfw.hrss.gd.gov.cn%2Frecruitment%2Finternet%2Fmain%2F%23%2Fhome",
-  "login_url": "https://ggfw.hrss.gd.gov.cn/isso/login.html?service=https%3A%2F%2Fggfw.hrss.gd.gov.cn%2Frecruitment%2Finternet%2Fmain%2F%23%2Fhome",
+  "domain": "ggfw.hrss.gov.cn",
+  "url": "https://ggfw.hrss.gov.cn/isso/login.html?service=https%3A%2F%2Fggfw.hrss.gov.cn%2Frecruitment%2Finternet%2Fmain%2F%23%2Fhome",
+  "login_url": "https://ggfw.hrss.gov.cn/isso/login.html?service=https%3A%2F%2Fggfw.hrss.gov.cn%2Frecruitment%2Finternet%2Fmain%2F%23%2Fhome",
   "login_trigger": "登录",
   "requires_login": true,
-  "manual_open_url": "https://ggfw.hrss.gd.gov.cn/recruitment/internet/main/#/home",
-  "search_url_template": "https://ggfw.hrss.gd.gov.cn/recruitment/internet/main/#/position?keyword={keyword}",
+  "manual_open_url": "https://ggfw.hrss.gov.cn/recruitment/internet/main/#/home",
+  "search_url_template": "https://ggfw.hrss.gov.cn/recruitment/internet/main/#/position?keyword={keyword}",
   "logged_in_probe": "(function(){var t=document.body?document.body.innerText:'';if(!t)return 0;var loggedOut=t.indexOf('登录')!==-1&&t.indexOf('退出')===-1&&t.indexOf('个人中心')===-1;if(loggedOut)return 0;return (t.indexOf('退出')!==-1||t.indexOf('个人中心')!==-1||t.indexOf('我的')!==-1)?1:0;})()",
   "nickname_probe": "(function(){var el=document.querySelector('[class*=user],[class*=nickname],[class*=name]');return el?el.innerText.trim().slice(0,32):'';})()",
   "steps": [

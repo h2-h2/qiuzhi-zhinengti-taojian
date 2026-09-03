@@ -299,7 +299,7 @@ python skills/AutoXiaoyuAI/scripts/list_files.py --parent-id <kb_id>
 
 # 4) 列举智能体，找 type=3
 python skills/AutoXiaoyuAI/scripts/list_assistants.py --type 3
-# → assistant_id（如 <你的智能体ID>）
+# → assistant_id（如 llmai_body_2044271197622104064）
 
 # 5) 看表单字段定义
 python skills/AutoXiaoyuAI/scripts/run_workflow.py \

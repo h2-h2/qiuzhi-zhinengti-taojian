@@ -18,7 +18,7 @@ generate_resume_docx.py - 由 LLM 优化后的结构化简历数据，直接生�
 
 数据结构（resume_data_schema）:
 {
-  "姓名": "张三",                 # 必填，作为大标题
+  "姓名": "张三",                 # 必填，写入信息栏首字段（顶部大标题固定为「个人简历」，不用姓名做标题）
   "电话": "138-0000-0000",         # 可选
   "邮箱": "z@x.com",               # 可选
   "所在地": "广州",                # 可选
@@ -47,10 +47,10 @@ generate_resume_docx.py - 由 LLM 优化后的结构化简历数据，直接生�
   # "教育背景": ["...","..."], "工作经历": ["...","..."], "技能特长": ["..."]
 }
 
-渲染规则:
-  - 姓名：大号加粗居中
-  - 联系行：电话 | 邮箱 | 所在地 | 求职意向，小号居中
-  - 每个 section：加粗标题（带主题色下划线），其下逐行渲染
+渲染规则（通用款式1·淡蓝色单栏）:
+  - 顶部大标题固定为「个人简历」（32pt 居中加粗，淡蓝 #7EA0C3，Normal 样式，不进导航窗格）
+  - 信息栏（小号居中灰字）：姓名 | 电话 | 邮箱 | 所在地 | 求职意向
+  - 每个 section：淡蓝底条 + 白字 12pt 标题，其下逐行渲染（正文 10pt 深灰 #414141）
   - 行以 "·" 或 "-" 或 "*" 开头 → 渲染为项目符号；其余为普通段落
   - 行内换行符 \\n 会拆成多行
 """
@@ -78,10 +78,11 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
-# 主题色（深蓝灰，专业稳重）
-ACCENT = RGBColor(0x1F, 0x3A, 0x5F)
-DARK = RGBColor(0x22, 0x22, 0x22)
-GREY = RGBColor(0x66, 0x66, 0x66)
+# 主题色（通用款式1·淡蓝色，清新专业）
+ACCENT = RGBColor(0x7E, 0xA0, 0xC3)   # 淡蓝主色（标题/章节条底）
+DARK = RGBColor(0x41, 0x41, 0x41)     # 正文深灰
+GREY = RGBColor(0x66, 0x66, 0x66)     # 联系行灰
+BODY = RGBColor(0x41, 0x41, 0x41)
 
 SECTION_ORDER = [
     "教育背景", "实习经历", "工作经历", "项目经历", "校园经历",
@@ -103,7 +104,7 @@ def set_cjk_font(run, name="微软雅黑"):
     rfonts.set(qn("w:hAnsi"), name)
 
 
-def add_bottom_border(paragraph, color="1F3A5F", size="6"):
+def add_bottom_border(paragraph, color="7EA0C3", size="6"):
     """给段落底部加一条主题色细线（用作 section 标题分隔）"""
     ppr = paragraph._element.get_or_add_pPr()
     p_bdr = OxmlElement("w:pBdr")
@@ -114,6 +115,16 @@ def add_bottom_border(paragraph, color="1F3A5F", size="6"):
     bottom.set(qn("w:color"), color)
     p_bdr.append(bottom)
     ppr.append(p_bdr)
+
+
+def shade_paragraph(paragraph, fill="7EA0C3"):
+    """给整段加底色（用作章节条/标题条背景）"""
+    ppr = paragraph._element.get_or_add_pPr()
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:color"), "auto")
+    shd.set(qn("w:fill"), fill)
+    ppr.append(shd)
 
 
 def build_sections(data):
@@ -228,10 +239,10 @@ def generate(data, output, style="standard", photo=None, output_md=None):
 
     # 页边距（窄，留更多内容空间）
     for section in doc.sections:
-        section.top_margin = Cm(1.6)
-        section.bottom_margin = Cm(1.6)
-        section.left_margin = Cm(1.8)
-        section.right_margin = Cm(1.8)
+        section.top_margin = Cm(1.3)
+        section.bottom_margin = Cm(1.3)
+        section.left_margin = Cm(1.5)
+        section.right_margin = Cm(1.5)
 
     # 默认正文样式
     normal = doc.styles["Normal"]
@@ -240,17 +251,18 @@ def generate(data, output, style="standard", photo=None, output_md=None):
     normal.element.rPr.rFonts.set(qn("w:eastAsia"), "微软雅黑")
 
     name = data.get("姓名") or data.get("name") or ""
-    # 姓名大标题
+    # 简历大标题（固定为「个人简历」，绝不用姓名 / 求职意向做大标题；通用款式1·淡蓝色 32pt）
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r = p.add_run(name)
+    r = p.add_run("个人简历")
     r.bold = True
-    r.font.size = Pt(18)
+    r.font.size = Pt(30)
     r.font.color.rgb = ACCENT
     set_cjk_font(r)
-    p.paragraph_format.space_after = Pt(2)
+    p.paragraph_format.space_after = Pt(4)
+    p.paragraph_format.space_before = Pt(2)
 
-    # 联系行
+    # 头部信息栏：姓名（加粗）与 求职意向/电话/邮箱/所在地 同行内联（灰色小字，| 分隔）
     contact = []
     for key, label in [("求职意向", "求职意向"), ("电话", "电话"), ("邮箱", "邮箱"),
                        ("所在地", "所在地"), ("location", "所在地"),
@@ -258,14 +270,24 @@ def generate(data, output, style="standard", photo=None, output_md=None):
         val = data.get(key)
         if val:
             contact.append(f"{label}：{val}" if key in ("求职意向", "objective", "所在地", "location") else str(val))
+    cp = doc.add_paragraph()
+    cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    if name:
+        nr = cp.add_run(name)
+        nr.bold = True
+        nr.font.size = Pt(9.5)
+        set_cjk_font(nr)
     if contact:
-        cp = doc.add_paragraph()
-        cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        if name:
+            sep = cp.add_run("  |  ")
+            sep.font.size = Pt(9.5)
+            sep.font.color.rgb = GREY
+            set_cjk_font(sep)
         cr = cp.add_run("  |  ".join(contact))
         cr.font.size = Pt(9.5)
         cr.font.color.rgb = GREY
         set_cjk_font(cr)
-        cp.paragraph_format.space_after = Pt(6)
+    cp.paragraph_format.space_after = Pt(6)
 
     # 头像（可选，放在联系行下方居中小图）
     if photo and os.path.exists(photo):
@@ -277,24 +299,25 @@ def generate(data, output, style="standard", photo=None, output_md=None):
         except Exception:
             pass
 
-    body_size = 10.5 if style == "standard" else 9.5
+    body_size = 10 if style == "standard" else 9.5
     for title, lines in build_sections(data):
         if not title and not lines:
             continue
-        # section 标题
+        # section 标题：通用款式1 风格——淡蓝底条 + 白字
         hp = doc.add_paragraph()
         hr = hp.add_run(title)
         hr.bold = True
         hr.font.size = Pt(12)
-        hr.font.color.rgb = ACCENT
+        hr.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
         set_cjk_font(hr)
-        add_bottom_border(hp)
-        hp.paragraph_format.space_before = Pt(8)
+        shade_paragraph(hp, "7EA0C3")
+        hp.paragraph_format.space_before = Pt(6)
         hp.paragraph_format.space_after = Pt(3)
+        hp.paragraph_format.left_indent = Pt(4)
         # 内容
         for line in lines:
             is_bullet = str(line).strip().startswith(BULLET_PREFIXES)
-            append_line(doc, line, is_bullet, None, body_size, DARK)
+            append_line(doc, line, is_bullet, None, body_size, BODY)
 
     doc.save(output)
     # 统计

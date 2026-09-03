@@ -101,6 +101,7 @@ python scripts/chat.py selftest # 归一化/自审解析/节流/打字节奏自�
 - 浏览器/登录态：读「浏览器向导」`browser_state.json`（debug_port）。
 - 平台聊天选择器：`assets/config.json → chat_selectors.<platform>`（改 JSON 不改码）。
 - **简历（我是谁）**：读「岗位猎手」共享简历 `../岗位猎手/assets/resume.live.md`（`config.profile.resume_path`）——招呼语/自动回复的身份与经历全部来自这份**真实简历**（由简历写手 `--output-md` 落盘），无简历则诚实报错不生成；自动回复从简历首行提取姓名（如"你叫{姓名}"），**不写死固定人设**。
+- **HR 要简历（附件简历请求卡片）→ tailor_resume**：按本岗位 JD（jobs.db 已 enrich）跑「简历写手/scripts/tailor_resume.py」做 JD×经历匹配诊断（项目经历修改专家方法论），生成定制 docx + 诊断 md；纯本地、不点同意、**不自动上传**（避免覆盖用户已上传的附件），用户手动上传新 docx 后再点同意。输出 JSON 含 `humanized_jd`（JD 人话版）/`gap_suggestions`（缺口补写建议编号）/`rewrite`（贴合内容改写落回统计）——**两轮 HITL**：第一轮先给用户看建议 → 用户确认编号后第二轮 `chat.py tailor_resume --job-id X --add-confirmed 1,2` 并入重新生成；确认并入的模板带『待如实补充』占位，须用户补真实内容后再投递。
 - **招呼语逐字引用**：项目名/数字/公司名必须逐字引用简历原文，简历未提及的(项目/数据/头衔)一律不得出现，禁止改写数字/虚构经历（中台 3.txt 已设为【硬性】约束）。
 
 ## 沟通规则

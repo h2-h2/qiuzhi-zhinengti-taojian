@@ -1,6 +1,6 @@
 ---
 name: 简历写手
-description: Use this skill when the user wants to write/optimize a resume (简历) based on resume examples/templates stored in the XiaoyuAI (小禹AI中台) knowledge base, then get a DOCX resume. Triggers include "写简历", "帮我写简历", "根据模板生成简历", "优化我的简历", "简历模板", "resume writer", "简历优化". The skill picks reference templates from the KB, collects user info, optimizes it (LLM), and outputs a DOCX resume (via generate_resume_docx.py) plus a same-source Markdown (for downstream scoring/greeting); it does NOT output HTML.
+description: Use this skill when the user wants to write/optimize a resume (简历) based on resume examples/templates stored in the XiaoyuAI (小禹AI中台) knowledge base, then get a DOCX resume. Triggers include "写简历", "帮我写简历", "根据模板生成简历", "优化我的简历", "简历模板", "resume writer", "简历优化", "项目经历改写", "项目经历优化", "简历项目怎么写". The skill picks reference templates from the KB, collects user info, optimizes it (LLM) — with built-in「项目经历修改专家」methodology for the 项目经历 section — and outputs a DOCX resume (via generate_resume_docx.py) plus a same-source Markdown (for downstream scoring/greeting); it does NOT output HTML.
 ---
 
 # 简历写手（小禹简历生成子Agent）
@@ -88,6 +88,40 @@ python scripts/list_files.py --parent-id <知识库ID>
 - 删除口语化、水词、主观夸大；保持一页/两页密度
 - 按**目标岗位关键词**定制，突出最相关经历
 
+### ④-1 项目经历专项优化（师从 WorkBuddy 专家「项目经历修改专家 / 简历精修师」）
+
+> **核心升级**：项目经历是技术 / 产品 / 科研岗最被看重的一栏。本技能已内置 WorkBuddy 专家中心创建的 **「项目经历修改专家」**（`resume-project-editor`，显示名「简历精修师 / 简历项目经历优化专家」）的方法论——**改写项目经历前先读 `references/项目经历修改专家.md`（专家原文）与 `references/项目经历改写指南.md`（本节展开版）并按其执行**。覆盖：七条底层原则、Bullet 万能公式、JD×经历匹配诊断、动词词库与弱词升级、量化三来源、问题诊断清单、边界铁律。专家定义已随 skill 打包，**无需 token**；小禹AI中台知识库（JLMB 项目经历范例）仅作行业范例补充参考。
+
+**Bullet 万能公式（核心，每条必过）**：`强动词 + 对象/范围 + 技术/方法 + 量化结果 +（可选）影响意义`；每条只讲一个重点，超过约 25 字分句；结果放行尾或紧接动作，优先「前后对比」（3.2s→1.1s、较上期 +12%）。
+
+**七条底层原则**：① 结果导向拒职责堆砌；② 个人贡献优先（「我」视角，区分个人动作与团队成果）；③ 动词开头禁负责/参与/协助；④ 技术即用法（写「用 X 解决 Y」，关键词行内可扫读）；⑤ 量化优先（无真实数字给占位模板标待替换）；⑥ JD 关键词对齐（命中 ATS / HR）；⑦ 匹配 ≠ 虚构（重组不编造）。
+
+**经历结构模板**：条目头一行 `项目名 | 时间 | 我的角色 | 技术栈` + 正文 2–4 条 bullet（重点 → 次重点）；篇幅校招 3–5 行/条、社招 4–6 行/条，可压缩。
+
+**三种 bullet 结构（按项目类型套用，源自专家 + JLMB 范例）**：
+- **结构 A·技术 / 研发**：`技术架构：…` → `核心创新：提出 XX，在 XX 上指标达 XX%（较基线 +X%）` → `成果：获 XX 奖 / 开源 Star Xk`。
+- **结构 B·科研 / 竞赛**：`项目背景：针对 XX` → `关键动作：基于 XX 建立 XX，将 XX 抑制在 XX 内，形成《XX》被采纳 / 专利` → `成果：获 XX 奖（全国 X 队）`。
+- **结构 C·工程 / 课程设计**：`项目内容：基于 XX 搭建 XX` → `个人贡献：采用 XX 设计 XX 模块，实现 XX，精度 ±X%，功耗降 X%` → `成果：…`。
+
+**动词升级**：负责 → 主导 / 落地；参与 → 独立完成 / 承担；协助 → 协同并产出；处理 → 解决 / 攻坚。禁「各种 / 大量 / 许多 / 极大提升 / 显著改善」（一律换数字或删掉）。
+
+**JD × 经历匹配诊断（有目标岗位 / JD 时必做，专家核心能力）**：① 拆 JD 四维（技能点 / 职责 / 行业 / 经验深度）；② 逐条经历打标——直接匹配（前置最前、量化展开）/ 可迁移匹配（用 JD 语言复述真实工作，映射必须真实相关）/ 明显差距（诚实分层「掌握 / 熟悉 / 了解」，绝不硬编，给学习承诺或相近项目佐证）/ 无关（裁剪弱化）；③ 六类不匹配（职能 / 行业 / 技术栈 / 职级 / 业务领域 / 深度）用抽象通用能力、关联桥句式、语言无关能力前置等处理；④ **禁止为凑匹配硬套 JD 术语到不相关经历**。
+
+**量化三来源**：真实数据（直接用）/ 合理估算（标「约」提醒核实）/ 前后对比（相对值，如耗时 -40%、覆盖 2→5 个）；维度：性能·规模·效率·成本·质量。缺数据 → 给占位模板「性能提升约 __%」「服务 __ 万用户」并显式提醒替换，**绝不编造**。
+
+**改写四步法**：① 补要素（角色 / 技术栈 / 解决的问题 / 实际产出 / 量化，答不出标待替换）→ ② 套公式+结构（万能公式 + 结构模板）→ ③ 做 JD 诊断（有 JD 时）→ ④ 过自检（生成 docx 前逐条过下方清单，不过则回①重写）。
+
+**改写自检清单（生成 docx 前必过）**：
+- [ ] 每条 bullet 动词开头（无「参与 / 负责了……工作」）？
+- [ ] 每条带量化或标「待替换」（无编造）？
+- [ ] 写清技术栈 / 方法 + 交付物 / 结果？
+- [ ] 背景 / 动作 / 结果分明、每条一个重点？
+- [ ] 项目按相关性排序、核心 2–4 条、不超页？
+- [ ] 相邻 bullet 动词不重复？
+- [ ] JD 明确时是否命中岗位关键词、无硬套虚构？
+
+**行业范例匹配（JLMB 项目经历范例库作补充参考）**：互联网技术桶（大模型 / 推荐 / 分布式 / 后端 / 算法 / 前端）强调技术栈 + 指标；通用桶（电商 / 设计 / 营销 / 运营）用业务结果量化。课程设计 / 实训 / 竞赛均可归入项目经历；无实习者项目即主战场。
+
 **结构化中间数据（必做）**：生成 docx / 落盘 `resume.live.md` 前，把优化结果整理成如下 JSON（供本地 `generate_resume_docx.py` 使用）：
 
 ```json
@@ -100,7 +134,13 @@ python scripts/list_files.py --parent-id <知识库ID>
  "sections": [
  { "title": "教育背景", "lines": ["2021.09-2025.06 西安电子科技大学 计算机 / 本科", "· GPA 3.8/4.0，专业排名前 15%"] },
  { "title": "工作经历", "lines": ["2023.07-2023.09 字节跳动 软件研发实习生", "· 主导重构，首屏 3.2s→1.1s（-66%）"] },
- { "title": "项目经历", "lines": ["官网性能优化 核心开发", "· LCP 优化 58%"] },
+ { "title": "项目经历", "lines": [
+   "多模态用户画像推荐引擎（核心开发）",
+   "· 技术栈：Python、Flink、PostgreSQL、Redis",
+   "· 构建基于矩阵分解的协同过滤模型，优化推荐效果，使召回率提升 13%",
+   "· 利用 Flink 处理实时用户行为流，实现分钟级特征更新与模型迭代",
+   "· 成果：获全国高校大数据应用创新大赛二等奖，GitHub 开源累计 Star 600+"
+ ] },
  { "title": "技能特长", "lines": ["React / Vue3 / TypeScript", "Vite / Webpack"] },
  { "title": "自我评价", "lines": ["结果导向的前端工程师，注重性能与体验。"] }
  ]
@@ -181,6 +221,141 @@ python scripts/generate_resume_docx.py --data @优化数据.json --output 简历
 3. **对照说明**：交付时附「岗位 → 简历版本」对照表，说明每份版本突出什么、为什么。
 4. **诚实边界**：内容必须全部真实——同一份经历在不同版本**只改变突出侧重与措辞，绝不新增虚构经历/头衔/学历**；用户信息不足的岗位版本，如实标注"该岗位的 X 项暂缺，建议按⑦补全或换投递目标"。
 5. **与⑦的关系**：⑦是"按缺口报告补全"（用户已有缺口清单）；⑧是"按岗位批量定制"（为不同岗位各出一版）。两者可叠加——先按⑦补全，再按⑧逐岗定制。
+
+### ⑨ 完成后审核（样式与内容自检，必做）
+
+生成 docx（+ 同源 MD）后、**交付前**，逐项过以下清单；任一项不通过则回退修正，**禁止带着问题交付**：
+
+**A. 标题与层级（重点防"姓名被当成标题"类问题）**
+- [ ] 简历大标题固定为「个人简历」（居中加粗），**绝不**用姓名 / 求职意向做大标题；
+- [ ] 姓名只出现在头部信息栏（与电话/邮箱/所在地同行或首行），不独占大标题位；
+- [ ] 章节标题用统一「主色加粗 + 底部下划线」样式，无 Word 内置 Heading/Title 语义误用（不进大纲/导航）；
+- [ ] 用 `doc_get_outline` 复检：应为空或仅含「个人简历」，不得把姓名/章节误标为 heading。
+
+**B. 版式与字体**
+- [ ] 字体统一微软雅黑；正文 10.5–12pt；章节标题主色 `#003366`；
+- [ ] 双栏表格对齐、无错位；单页密度合理，不无谓跨页；
+- [ ] 联系方式完整（电话/邮箱/所在地/求职意向），无乱码/缺字/溢出。
+
+**C. 内容诚实性（对接「项目经历修改专家」原则⑦）**
+- [ ] 无"独立/主导设计/全栈式"等强词用于 AI 辅助完成的工作；AI 辅助开发须明示（参考：用户小禹套件代码由 AI 生成，简历用"参与构建 / 负责需求拆解与系统集成 / 参与编排调试"）；
+- [ ] 所有量化数字真实或可核实，无编造；待补项显式标「待补充」；
+- [ ] 项目/经历按相关性排序，核心 2–4 条，不超页。
+
+**D. 联动校验**
+- [ ] 同源 Markdown 已落盘 `岗位猎手/assets/resume.live.md`，首行 `# 姓名`、第二行 `求职意向：xxx | 所在地：xxx` 正确；
+- [ ] （可选）用 `doc_get_outline` 复检标题层级，确认无意外 heading 混入。
+
+> 审核不通过常见案例：① 姓名被设为大标题 / Heading 样式 → 改顶部为「个人简历」、姓名降信息栏；② 章节误用 Heading 导致导航窗格出现 → 改为普通段落 + 主色下划线；③ 个人优势写了"独立/全栈式"而代码实为 AI 生成 → 按 C 条软化措辞。
+
+### ⑩ PDF-Word 互转（处理用户已有 PDF 简历 / 导出 PDF 投递）
+
+简历写手内置 `scripts/pdf_word.py`，支持双向转换，**无需 token**：
+
+- **PDF → DOCX（把用户给的 PDF 简历转成可编辑草稿）**：
+  ```bash
+  python scripts/pdf_word.py pdf2docx 用户简历.pdf 草稿.docx
+  ```
+  提取文字并按字号识别标题层级（≥1.4×正文→Heading1，≥1.2×→Heading2），其余为普通段落；转出的 `草稿.docx` 可再按「④-1 项目经历专项优化」精修。
+  ⚠️ **局限**：双栏 / 表格 / 扫描件 PDF 的文字读取顺序会交错、不保留版式；此类情况建议改走「用户给信息 → 本技能重新生成 DOCX」的更优路径，而非强转。
+
+- **DOCX → PDF（生成 docx 后导出 PDF 投递）**：
+  ```bash
+  python scripts/pdf_word.py docx2pdf 简历.docx 简历.pdf
+  ```
+  Windows 用 Word COM（版式最准）；无 Word 时自动退回 LibreOffice。等价于此前用 PowerShell Word COM 的做法，现已内聚到本脚本。
+
+- **依赖**：`pip install pdfplumber python-docx pywin32`；方法学详见 `references/pdf-word互转.md`（随 skill 自带，无需 token）。
+
+> 注意：DOCX→PDF 是“导出投递格式”，PDF→DOCX 是“导入用户旧简历再精修”。两者都不改写简历内容——转出的草稿仍须过「⑨ 完成后审核」与「④-1 诚实性」。
+
+### ⑪ JD 定制简历（项目经历修改专家方法论 · 自动触发于 HR 要简历）
+
+> **场景**：Boss直聘 HR 在聊天窗口发起「附件简历请求」系统卡片（"我想拥有一份您的附件简历，您是否同意"）—— 聊天小能手 monitor 已识别、不点同意按钮，提示运行 `chat.py tailor_resume --job-id X`。本 SKILL 提供核心定制能力：`scripts/tailor_resume.py`。
+
+**完整流程（chat.py tailor_resume 自动串起来）**：
+
+```
+HR 要简历 → monitor 识别卡片 → 不点同意 → tailor_resume --job-id X
+  ├─ ① jobs.db 读岗位 JD（scrape --enrich-detail 已写入；缺则提示用 --jd-file/--jd-text 手传）
+  ├─ ② 读基础简历 resume.live.md → 解析为 JSON data
+  ├─ ③ 走 tailor_resume.py 做 JD×经历匹配诊断：
+  │     - LLM 路径（有 token）：4维拆JD + 4状态打标（直接匹配/可迁移/明显差距/无关）+ bullet 改写建议
+  │     - 启发式路径（无 token）：技术/动作/行业词重叠打分 + 简单重组
+  ├─ ③b JD 人话版（humanize）：把 JD 翻成大白话 + 提取硬性要求/加分项/经验门槛/坑（LLM；
+  │       无 token 自动降级为「行业+技术栈+年限」一句话归纳，绝不假装逐句翻译）
+  ├─ ④ 应用定制：项目按相关性前置 / bullet关键词对齐 / 教育背景保持首位 / 自我评价结尾
+  ├─ ④b 贴合内容改写落回：对 score ≥ 0.30（贴合度≥30%）的 bullet 采纳 LLM `rewritten`
+  │       写回 docx；改写前过防虚构轻扫——引入原简历没有的技术词/数字 → 拦截并记 refused
+  ├─ ⑤ 硬校验（validate_no_fabrication）：数字/技术词/项目名一致性，杜绝虚构
+  ├─ ⑥ 缺口补充建议（suggest_gaps）：按 JD×简历词差集列出「缺什么 + 补写小项目建议 +
+  │       可粘贴 bullet 模板」，两步 HITL 确认（-i 交互 或 --add-confirmed 1,2）后并入 docx；
+  │       并入项带『待如实补充』占位并在校验中放行（人工已确认）
+  ├─ ⑦ 生成「按岗位定制 docx」+「JD 诊断报告 md」（含人话版/改写统计/缺口清单）
+  └─ ⑧ 提示用户：手动上传 docx 到 Boss直聘「附件简历」槽位 → 聊天窗口点【同意】
+```
+
+**方法论（与「项目经历修改专家」原文对齐）**：
+- 4维拆 JD（技能点 / 职责 / 行业 / 经验深度）
+- 4状态打标（直接匹配 / 可迁移 / 明显差距 / 无关）
+- 六类不匹配对策（职能/行业/技术栈/职级/业务领域/深度）
+- Bullet 万能公式 + 重组 ≠ 虚构（原则⑦）
+
+**CLI 与入参**：
+
+```bash
+# 工作目录：skills/聊天小能手/
+python scripts/chat.py tailor_resume --job-id X                    # 自动从 jobs.db 抓 JD（默认带 JD 人话版）
+python scripts/chat.py tailor_resume --job-id X --no-llm           # 强制启发式（不调中台）
+python scripts/chat.py tailor_resume --job-id X --no-humanize      # 跳过 JD 人话版
+python scripts/chat.py tailor_resume --jd-text "..." --out-docx ..  # 无 job-id，手传 JD
+python scripts/chat.py tailor_resume --job-id X --no-tailor        # 跳过 JD 定制（等价 send_resume）
+# —— 缺口建议两步 HITL（先看第一轮输出里的 gap_suggestions 编号，再批量并入）——
+python scripts/chat.py tailor_resume --job-id X --add-confirmed 1,2   # 并入编号 1、2 的建议
+```
+
+**独立调用（不经过 chat.py）**：
+
+```bash
+python scripts/tailor_resume.py --job-id X --resume-md ../岗位猎手/assets/resume.live.md \
+  --out-docx tailored_resume.docx --out-report tailored_resume_diagnosis.md --json
+# 交互式两步确认（先展示诊断+缺口建议清单 → 输入编号/a/n → 再生成）：
+python scripts/tailor_resume.py --job-id X --resume-md ../岗位猎手/assets/resume.live.md -i
+# 调整改写落回门槛（默认贴合度 ≥ 0.30 才改写）：
+python scripts/tailor_resume.py --job-id X --rewrite-min-score 0.40
+```
+
+**输出示例**（`tailored_resume_<job_id>_diagnosis.md`）：
+- **岗位**：AI 后端开发实习生 @ 某互联网公司
+- **总体匹配度**：0.36（可迁移）
+- **JD 人话版**：一句话讲清「这份工作做什么、硬性要求、加分项、经验门槛、坑」
+- **JD 四维拆解**：技能 = [python, django, flask, mysql, redis] / 职责 = [开发, 构建, 负责] / 行业 = []
+- **经历诊断**：
+  - 项目经历（直接匹配）：3 条 bullet，其中 1 条直接命中
+  - 教育背景（可迁移）：主修课程含 Python 编程/机器学习/AI 应用
+  - 校园经历（无关）：建议裁剪到尾部
+- **贴合内容自动改写**：已改写落回 docx N 条（防虚构拦截 M 条见列表）
+- **缺口补充建议**：[1] docker — 建议补容器化小项目 + 可粘贴 bullet 模板 → ✅已并入/待确认
+- **定制方案**：项目经历前置 + 加入 JD 关键词 [Python 后端 / REST API / MySQL / Redis]
+- **硬校验**：✅ 无虚构嫌疑（人工确认并入项已放行并单列追溯）
+
+**安全 / 诚实边界**：
+- **绝不自动点同意 / 不自动上传附件**（HITL，用户手动操作）
+- **绝不虚构**（硬校验：数字/技术词/项目名一致性）
+- **JD 缺失时降级基础版**（不发警报、不假装能定制）
+- **LLM 失败时降级启发式**（不卡死；JD 人话版同样降级为词表归纳并诚实标注）
+- **改写落回带防虚构拦截**：rewritten 引入简历外新词/新数字 → 拒绝该条改写并记 refused
+- **缺口建议并入需人工确认**：并入项以『待如实补充后填写』占位写入 docx，投递前必须换成真实内容；绝不无确认自动加经历
+- **dry-run 默认**
+
+**与⑧（按招聘条件定制多岗位简历）的关系**：
+- ⑧ 是「离线批量」：用户列 N 个岗位，一次性生成 N 份简历（可指定不同侧重）
+- ⑪ 是「在线触发」：HR 实时发起要简历 → 抓当前岗位 JD → 立即生成 1 份定制简历
+- 两者可叠加：先按 ⑧ 做离线批量化预生成 + 按 ⑪ 实时按 HR 要简历触发补定制
+
+**依赖**：`pip install python-docx`（生成 docx）；中台 token（仅 LLM 路径需要，启发式无需）。
+
+> 详见 `references/tailor_resume.md`（设计细节 + 失败回退策略 + 限制）。
 
 ## 故障排除
 
