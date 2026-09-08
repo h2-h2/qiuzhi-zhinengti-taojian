@@ -1,3 +1,4 @@
+# scrape_zhipin_cdp.py：Boss直聘专用采集（CDP 代理通道，绕风控白屏）
 # -*- coding: utf-8 -*-
 """
 scrape_zhipin_cdp.py - Boss直聘专用采集（CDP 代理通道，绕风控白屏）

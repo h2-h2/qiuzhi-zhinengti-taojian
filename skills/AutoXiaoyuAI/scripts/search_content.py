@@ -1,3 +1,4 @@
+# search_content.py：基于语义在小禹AI中台知识库中查找文件内容片段
 # -*- coding: utf-8 -*-
 """
 search_content.py - 基于语义在小禹AI中台知识库中查找文件内容片段

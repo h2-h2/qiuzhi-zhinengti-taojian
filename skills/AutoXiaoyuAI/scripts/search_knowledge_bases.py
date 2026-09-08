@@ -1,3 +1,4 @@
+# search_knowledge_bases.py：搜索/列举小禹AI中台知识库
 # -*- coding: utf-8 -*-
 """
 search_knowledge_bases.py - 搜索/列举小禹AI中台知识库

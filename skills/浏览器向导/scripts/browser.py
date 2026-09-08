@@ -1,3 +1,4 @@
+# browser.py：浏览器能力层（attach-only 哲学，源自 JobHunterCollector / GetXiaoyuAIToken）
 # -*- coding: utf-8 -*-
 """
 browser.py - 浏览器能力层（attach-only 哲学，源自 JobHunterCollector / GetXiaoyuAIToken）

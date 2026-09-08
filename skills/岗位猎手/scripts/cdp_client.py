@@ -1,3 +1,4 @@
+# cdp_client.py：岗位猎手 CDP 代理客户端（zhipin 反爬专用通道）
 # -*- coding: utf-8 -*-
 """
 cdp_client.py - 岗位猎手 CDP 代理客户端（zhipin 反爬专用通道）

@@ -1,3 +1,4 @@
+# chat_assistant.py：与小禹AI中台智能体对话（支持类型 0/1/3/4）
 # -*- coding: utf-8 -*-
 """
 chat_assistant.py - 与小禹AI中台智能体对话（支持类型 0/1/3/4）

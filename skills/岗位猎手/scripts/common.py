@@ -1,3 +1,4 @@
+# common.py：岗位猎手公共模块
 # -*- coding: utf-8 -*-
 """
 common.py - 岗位猎手公共模块

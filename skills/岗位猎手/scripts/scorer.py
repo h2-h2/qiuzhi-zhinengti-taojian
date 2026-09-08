@@ -1,3 +1,4 @@
+# scorer.py：AI 匹配度评分（小禹AI中台评分调用）
 # -*- coding: utf-8 -*-
 """
 scorer.py - AI 匹配度评分（小禹AI中台评分调用）

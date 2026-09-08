@@ -1,3 +1,4 @@
+# list_files.py：列举小禹AI中台知识库或文件夹内的文件
 # -*- coding: utf-8 -*-
 """
 list_files.py - 列举小禹AI中台知识库或文件夹内的文件

@@ -1,3 +1,4 @@
+# search_files.py：根据关键词在小禹AI中台知识库中模糊或精准查询文件
 # -*- coding: utf-8 -*-
 """
 search_files.py - 根据关键词在小禹AI中台知识库中模糊或精准查询文件

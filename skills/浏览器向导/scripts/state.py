@@ -1,3 +1,4 @@
+# state.py：共享登录态配置（browser_state.json）读写
 # -*- coding: utf-8 -*-
 """
 state.py - 共享登录态配置（browser_state.json）读写

@@ -1,3 +1,4 @@
+# prefilter.py：硬性预筛（三平台按组反转）
 # -*- coding: utf-8 -*-
 """
 prefilter.py - 硬性预筛（三平台按组反转）

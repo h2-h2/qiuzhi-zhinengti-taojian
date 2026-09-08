@@ -1,3 +1,4 @@
+# pdf_word.py：简历写手的 PDF ↔ Word(DOCX) 互转工具
 # -*- coding: utf-8 -*-
 """
 pdf_word.py - 简历写手的 PDF ↔ Word(DOCX) 互转工具

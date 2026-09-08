@@ -1,3 +1,4 @@
+# generate_download_url.py：生成小禹AI中台文件下载链接
 # -*- coding: utf-8 -*-
 """
 generate_download_url.py - 生成小禹AI中台文件下载链接

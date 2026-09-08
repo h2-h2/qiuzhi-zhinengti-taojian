@@ -1,3 +1,4 @@
+# db.py：岗位猎手 SQLite 存储（WAL + 幂等去重）
 # -*- coding: utf-8 -*-
 """
 db.py - 岗位猎手 SQLite 存储（WAL + 幂等去重）

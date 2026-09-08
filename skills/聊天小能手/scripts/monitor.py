@@ -1,3 +1,4 @@
+# monitor.py：回复监测（借鉴 行业方案 executor/monitor.py，适配 zhipin 新版聊天页）
 # -*- coding: utf-8 -*-
 """
 monitor.py - 回复监测（借鉴 行业方案 executor/monitor.py，适配 zhipin 新版聊天页）

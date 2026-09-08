@@ -1,3 +1,4 @@
+# wizard.py：浏览器向导 CLI（browser-wizard）
 # -*- coding: utf-8 -*-
 """
 wizard.py - 浏览器向导 CLI（browser-wizard）

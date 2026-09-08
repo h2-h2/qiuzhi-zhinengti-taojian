@@ -1,3 +1,4 @@
+# chat.py：聊天小能手 CLI（chat-pro）
 # -*- coding: utf-8 -*-
 """
 chat.py - 聊天小能手 CLI（chat-pro）

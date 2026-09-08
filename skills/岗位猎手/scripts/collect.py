@@ -1,3 +1,4 @@
+# collect.py：岗位猎手 CLI（job-hunter）
 # -*- coding: utf-8 -*-
 """
 collect.py - 岗位猎手 CLI（job-hunter）

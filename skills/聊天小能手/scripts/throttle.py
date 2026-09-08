@@ -1,3 +1,4 @@
+# throttle.py：发送节流（数值经实测校准）
 # -*- coding: utf-8 -*-
 """
 throttle.py - 发送节流（数值经实测校准）

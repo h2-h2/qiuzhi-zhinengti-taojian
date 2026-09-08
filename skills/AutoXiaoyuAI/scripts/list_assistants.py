@@ -1,3 +1,4 @@
+# list_assistants.py：列举小禹AI中台当前用户有访问权限的所有智能体
 # -*- coding: utf-8 -*-
 """
 list_assistants.py - 列举小禹AI中台当前用户有访问权限的所有智能体

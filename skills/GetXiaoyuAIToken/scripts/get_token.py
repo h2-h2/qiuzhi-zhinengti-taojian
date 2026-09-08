@@ -23,11 +23,7 @@ import os
 import io
 
 # Windows 控制台 UTF-8 输出
-if hasattr(sys.stdout, "reconfigure"):
-    try:
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    except Exception:
-        pass
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 
 # ==================== 固定配置（校内部署） ====================
 # 小禹AI中台 API 地址（供 AutoXiaoyuAI 等其他 skill 调用接口）
@@ -98,35 +94,43 @@ def launch_browser(playwright):
     return playwright.chromium.launch(headless=False)
 
 
-def wait_for_token(page, timeout_sec=300, poll_interval=2):
-    """轮询等待 localStorage 中出现 token"""
+def wait_for_token(context, timeout_sec=300, poll_interval=2):
+    """轮询等待 localStorage 中出现 token。
+
+    遍历 context 的所有标签页：CAS 登录后可能在新标签打开中台，
+    只盯第一个 page 会永远读不到 token。
+    """
     elapsed = 0
     while elapsed < timeout_sec:
-        try:
-            token = page.evaluate("localStorage.getItem('token')")
-            if token:
-                return token
-        except Exception:
-            pass
+        for page in context.pages:
+            try:
+                token = page.evaluate("localStorage.getItem('token')")
+                if token:
+                    return token
+            except Exception:
+                pass
         time.sleep(poll_interval)
         elapsed += poll_interval
     return None
 
 
-def extract_extra_info(page):
+def extract_extra_info(context):
     """提取 loginInfo 等附加信息（跳过 backgroundImage 等大字段）"""
     result = {}
     extra_keys = ["loginInfo", "userInfo", "shareId", "nick_name"]
-    for key in extra_keys:
-        try:
-            val = page.evaluate(f"localStorage.getItem('{key}')")
-            if val:
-                try:
-                    result[key] = json.loads(val)
-                except (json.JSONDecodeError, TypeError):
-                    result[key] = val
-        except Exception:
-            pass
+    for page in context.pages:
+        for key in extra_keys:
+            if key in result:
+                continue
+            try:
+                val = page.evaluate(f"localStorage.getItem('{key}')")
+                if val:
+                    try:
+                        result[key] = json.loads(val)
+                    except (json.JSONDecodeError, TypeError):
+                        result[key] = val
+            except Exception:
+                pass
     return result
 
 
@@ -139,8 +143,10 @@ def main():
     else:
         platform_url, config_path = load_config_or_default()
 
-    # 登录页面固定使用校内统一认证(CAS)地址
-    login_url = DEFAULT_CAS_LOGIN_URL
+    # 直接打开中台地址，由中台自行重定向到 CAS 并生成正确的回跳地址。
+    # 硬编码 CAS + service=/asset/ 时，若该回跳路径已失效，登录后会跳到
+    # about:blank，localStorage 永远不会写入 token（2026-09-08 实测）。
+    login_url = DEFAULT_PLATFORM_URL
 
     try:
         from playwright.sync_api import sync_playwright
@@ -164,14 +170,14 @@ def main():
             browser.close()
             sys.exit(1)
 
-        token = wait_for_token(page)
+        token = wait_for_token(context)
 
         if not token:
             print(json.dumps({"error": "等待超时（300秒），未检测到 token。用户可能未完成登录。"}, ensure_ascii=False))
             browser.close()
             sys.exit(1)
 
-        extra = extract_extra_info(page)
+        extra = extract_extra_info(context)
         browser.close()
 
     # 保存 token 到配置文件

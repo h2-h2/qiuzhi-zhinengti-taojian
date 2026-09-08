@@ -1,3 +1,4 @@
+# probe.py：登录态探测与 HITL 登录（源自登录态探测方案）
 # -*- coding: utf-8 -*-
 """
 probe.py - 登录态探测与 HITL 登录（源自登录态探测方案）

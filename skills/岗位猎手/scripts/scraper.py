@@ -1,3 +1,4 @@
+# scraper.py：岗位采集（岗位采集范式）
 # -*- coding: utf-8 -*-
 """
 scraper.py - 岗位采集（岗位采集范式）

@@ -1,3 +1,4 @@
+# generate_resume_docx.py：由 LLM 优化后的结构化简历数据，直接生成干净专业的 DOCX
 # -*- coding: utf-8 -*-
 """
 generate_resume_docx.py - 由 LLM 优化后的结构化简历数据，直接生成干净专业的 DOCX

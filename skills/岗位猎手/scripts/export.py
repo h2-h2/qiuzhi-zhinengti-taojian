@@ -1,3 +1,4 @@
+# export.py：投递清单导出（排序规则与 JobHunterCollector/sort_delivery.py 对齐）
 # -*- coding: utf-8 -*-
 """
 export.py - 投递清单导出（排序规则与 JobHunterCollector/sort_delivery.py 对齐）

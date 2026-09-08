@@ -1,3 +1,4 @@
+# upload_resume.py：简历上传子工具（岗位猎手）
 # -*- coding: utf-8 -*-
 """
 upload_resume.py - 简历上传子工具（岗位猎手）

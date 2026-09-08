@@ -1,3 +1,4 @@
+# tailor_resume.py：按 JD 定制简历（项目经历修改专家方法论）
 # -*- coding: utf-8 -*-
 """
 tailor_resume.py - 按 JD 定制简历（项目经历修改专家方法论）
@@ -66,6 +67,9 @@ TECH_KEYWORDS = {
     "selenium", "pytest", "unittest", "jmeter",
     # 其他常见
     "playwright", "cdp", "selenium", "node.js", "nodejs",
+    # 低代码 / Agent 交付平台（2026-09 补充：飞书 AI 交付/FDE 类岗位）
+    "飞书", "lark", "机器人", "多维表格", "低代码", "无代码", "rpa",
+    "ai能力", "智能体", "提示词", "知识库",
 }
 
 # 动作词（高频 HR 用语）
@@ -75,6 +79,9 @@ ACTION_KEYWORDS = {
     "测试", "调试", "排查", "解决", "攻坚", "迭代", "升级", "沉淀", "梳理",
     "调研", "评估", "对接", "打通", "整合", "协同", "配合", "支撑", "保障",
     "运营", "监控", "告警", "培训", "分享", "评审", "code review",
+    # 交付 / 解决方案岗补充（2026-09：飞书 AI 交付/FDE 类岗位高频词）
+    "拆解", "抽象", "归纳", "翻译", "洞察", "交付", "验证", "演示",
+    "识别", "探索", "挖掘", "跟进", "应变", "辅导", "讲解", "实施",
 }
 
 # 行业 / 业务关键词
@@ -83,6 +90,8 @@ INDUSTRY_KEYWORDS = {
     "广告", "营销", "增长", "运营", "零售", "物流", "制造", "汽车", "ai",
     "人工智能", "大模型", "数据", "企业服务", "saas", "教育科技", "edtech",
     "金融科技", "fintech",
+    # 交付 / 方案生态补充（2026-09）
+    "数字化", "数字化转型", "客户成功", "解决方案", "开放平台", "生态", "飞书",
 }
 
 
@@ -542,23 +551,36 @@ def apply_tailoring(resume_data, diagnosis, jd_kw=None, rewrite=True,
 
     # 1) section 级相关性重排（教育首位，技能/评价定位，其余按分）
     def _sec_score(sec):
-        lines = sec.get("lines") or []
+        # 2026-09 修正：原用 avg，混合行（项目名/描述/链接非 bullet）会拉低排序 → 项目被排到无关 section 之后。
+        # 改用 max(最高单 bullet 分) 评估 section 相关性，更贴近"这段最相关的一条"判断；空行不计。
+        lines = [ln for ln in (sec.get("lines") or []) if str(ln).strip()]
         if not lines:
             return 0.0
-        return sum(_bullet_text_score(ln, jd_kw) for ln in lines) / len(lines)
+        return max(_bullet_text_score(ln, jd_kw) for ln in lines)
 
     sections_scored = [(sec, _sec_score(sec)) for sec in sections]
 
     def _sort_key(item):
         sec, sc = item
         t = (sec.get("title") or "").strip()
+        # 个人简介恒排最顶（在信息栏之下、教育背景之前）
+        if t in ("个人简介",):
+            return (-1, -sc)
         if t in ("教育背景",):
             return (0, -sc)
+        # 2026-09 修正：项目/工作/校园经历在 group 1 内，按分排序易被无关 section 抢位。
+        # 把"项目/实习/工作/校园"组提前到 (0.5, -sc)，保证它们恒排在"技能/评价"之前。
+        # 2026-09-03 进一步细分：学生工作放进 (3, -sc) 组，落在技能之后、自我评价之前，
+        # 与 v3 清单补齐版（用户确认）的标准版式「项目→技能→学生工作」一致。
+        if t in ("项目经历", "实习经历", "工作经历", "校园经历"):
+            return (0.5, -sc)
         if t in ("技能特长", "技能证书", "掌握技能"):
             return (2, -sc)
-        if t in ("自我评价", "个人优势"):
+        if t in ("学生工作",):
             return (3, -sc)
-        return (1, -sc)  # 项目/工作/校园
+        if t in ("自我评价", "个人优势"):
+            return (4, -sc)
+        return (1, -sc)  # 其他未知 section 走兜底
     sections_scored.sort(key=_sort_key)
     new_sections = [s for s, _ in sections_scored]
 

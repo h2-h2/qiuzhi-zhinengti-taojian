@@ -1,3 +1,4 @@
+# get_template.py：从小禹AI中台知识库下载简历模板 DOCX 到本地
 # -*- coding: utf-8 -*-
 """
 get_template.py - 从小禹AI中台知识库下载简历模板 DOCX 到本地

@@ -1,3 +1,4 @@
+# common.py：AutoXiaoyuAI 公共模块 - 小禹AI中台 API 请求与配置读取
 # -*- coding: utf-8 -*-
 """
 AutoXiaoyuAI 公共模块 - 小禹AI中台 API 请求与配置读取

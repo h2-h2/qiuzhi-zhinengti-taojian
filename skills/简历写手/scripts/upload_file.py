@@ -1,3 +1,4 @@
+# upload_file.py：把生成的简历 DOCX 上传到小禹AI中台，返回 file_id
 # -*- coding: utf-8 -*-
 """
 upload_file.py - 把生成的简历 DOCX 上传到小禹AI中台，返回 file_id

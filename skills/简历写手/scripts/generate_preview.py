@@ -1,3 +1,4 @@
+# generate_preview.py：生成小禹AI中台文件预览链接并获取解析后的 Markdown 内容
 # -*- coding: utf-8 -*-
 """
 generate_preview.py - 生成小禹AI中台文件预览链接并获取解析后的 Markdown 内容
